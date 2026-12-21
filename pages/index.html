@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Объекты по территории</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+    th { background: #f4f4f4; }
+    .empty { color: #888; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<h1>Объекты по территории</h1>
+
+<!-- Фильтр по территории -->
+<form method="get" action="{{ url_for('index') }}">
+  <label for="territory">Территория:</label>
+  <select id="territory" name="territory" onchange="this.form.submit()">
+    <option value="">— все территории —</option>
+    {% for t in territories %}
+      <option value="{{ t }}" {% if t == selected_territory %}selected{% endif %}>
+        {{ t }}
+      </option>
+    {% endfor %}
+  </select>
+  <noscript><button type="submit">Показать</button></noscript>
+</form>
+
+{% if selected_territory %}
+  <h2>Территория: {{ selected_territory }}</h2>
+
+  {% if subjects %}
+    <table>
+      <thead>
+        <tr>
+          <th>Название</th>
+          <th>Адрес</th>
+          <th>Частей</th>
+          <th>Общая площадь, м²</th>
+          <th>Занято, м²</th>
+          <th>Свободно, м²</th>
+          <th>Кадастровый номер</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in subjects %}
+          <tr>
+            <td>{{ s.name }}</td>
+            <td>{{ s.local_address }}</td>
+            <td>{{ s.parts_count if s.parts_count is not none else '—' }}</td>
+            <td>{{ '%.2f'|format(s.full_area) }}</td>
+            <td>{{ '%.2f'|format(s.occupied_area) if s.occupied_area is not none else '—' }}</td>
+            <td>{{ '%.2f'|format(s.free_area) if s.free_area is not none else '—' }}</td>
+            <td>{{ s.cad }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">На этой территории объектов не найдено.</p>
+  {% endif %}
+{% else %}
+  <p class="empty">Выберите территорию, чтобы увидеть объекты.</p>
+{% endif %}
+<p><a href="{{ url_for('get_companies', territory=selected_territory) }}">Показать компании на этой территории →</a></p>
+</body>
+</html>

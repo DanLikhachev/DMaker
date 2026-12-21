@@ -1,0 +1,7 @@
+peewee
+num2words
+flask
+dadata
+dotenv
+docxtpl
+pytrovich
